@@ -1,0 +1,114 @@
+.app-shell {
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  height: 60px;
+  align-items: center;
+  gap: 32px;
+  padding: 0 clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px) saturate(1.3);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* Marca: quatro faixas, uma por status, nas cores do quadro */
+.brand__mark {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 2px;
+}
+
+.brand__mark span {
+  border-radius: 1px;
+}
+
+.brand__mark span:nth-child(1) { height: 45%; background: var(--status-a-iniciar); }
+.brand__mark span:nth-child(2) { height: 100%; background: var(--status-em-andamento); }
+.brand__mark span:nth-child(3) { height: 70%; background: var(--status-atrasado); }
+.brand__mark span:nth-child(4) { height: 85%; background: var(--status-concluido); }
+
+.nav {
+  display: flex;
+  height: 100%;
+  gap: 4px;
+}
+
+.nav button {
+  position: relative;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.nav button:hover {
+  color: var(--ink);
+}
+
+.nav button[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.nav button[aria-current='page']::after {
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: var(--ink);
+  content: '';
+}
+
+.topbar__today {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 0.8667rem;
+  white-space: nowrap;
+}
+
+.page {
+  padding: 32px clamp(16px, 3vw, 40px) 64px;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    padding-top: 12px;
+  }
+
+  .topbar__today {
+    display: none;
+  }
+
+  .nav {
+    width: 100%;
+    height: 48px;
+    overflow-x: auto;
+    margin: 0 -12px;
+  }
+
+  .page {
+    padding-top: 24px;
+  }
+}

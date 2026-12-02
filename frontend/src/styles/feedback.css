@@ -1,0 +1,47 @@
+.toasts {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 32px);
+  z-index: 40;
+  display: grid;
+  width: min(440px, calc(100vw - 32px));
+  gap: 10px;
+}
+
+.alert {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 8px 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet-raised);
+  box-shadow: 0 18px 40px -18px rgb(20 28 25 / 0.4);
+  animation: toast-in 260ms var(--ease-out);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.alert p {
+  padding-top: 9px;
+  font-size: 0.9333rem;
+  line-height: 1.45;
+}
+
+.alert__mark {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 2px;
+}
+
+.alert--danger .alert__mark { background: var(--status-atrasado); }
+.alert--success .alert__mark { background: var(--status-concluido); }
+
+/* Dentro das páginas de cadastro o aviso fica no fluxo, sem flutuar */
+.catalog .alert {
+  margin-bottom: 18px;
+  box-shadow: none;
+}
