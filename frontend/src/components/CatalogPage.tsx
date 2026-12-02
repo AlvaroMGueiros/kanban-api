@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { catalogApi } from '../api/catalogApi';
 import type { Department, Responsible, ResponsibleRequest } from '../types/project';
 import { Alert } from './Alert';
@@ -123,44 +123,74 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const title = mode === 'responsibles' ? 'Responsáveis' : 'Secretarias';
 
+  const isResponsibles = mode === 'responsibles';
+  const field = (label: string, input: ReactNode) => <label className="field"><span>{label}</span>{input}</label>;
+
   return (
-    <div className="catalog-page">
-      <header className="page-header">
-        <div><span className="eyebrow">CADASTROS</span><h1>{title}</h1><p>Gerencie os dados utilizados pelos projetos.</p></div>
+    <div className="catalog">
+      <header className="catalog__header">
+        <h1>{title}</h1>
+        <p>
+          {isResponsibles
+            ? `${records.length} ${records.length === 1 ? 'pessoa pode' : 'pessoas podem'} ser atribuídas aos projetos.`
+            : `${records.length} ${records.length === 1 ? 'secretaria disponível' : 'secretarias disponíveis'} para os responsáveis.`}
+        </p>
       </header>
       {message && <Alert message={message.text} tone={message.tone} onClose={() => setMessage(null)} />}
-      <section className="catalog-panel">
-        <form className="catalog-form" onSubmit={submitForm}>
-          <h2>{editingId ? 'Editar cadastro' : `Nova ${mode === 'responsibles' ? 'pessoa responsável' : 'secretaria'}`}</h2>
-          {mode === 'responsibles' ? (
-            <div className="catalog-form__grid">
-              <input aria-label="Nome" required placeholder="Nome" value={responsibleForm.name} onChange={(event) => setResponsibleForm((current) => ({ ...current, name: event.target.value }))} />
-              <input aria-label="E-mail" required type="email" placeholder="E-mail" value={responsibleForm.email} onChange={(event) => setResponsibleForm((current) => ({ ...current, email: event.target.value }))} />
-              <input aria-label="Cargo" required placeholder="Cargo" value={responsibleForm.role} onChange={(event) => setResponsibleForm((current) => ({ ...current, role: event.target.value }))} />
-              <select aria-label="Secretaria" required value={responsibleForm.department} onChange={(event) => setResponsibleForm((current) => ({ ...current, department: event.target.value }))}>
-                <option value="">Selecione a secretaria</option>
-                {departments.map((department) => <option key={department.id} value={department.name}>{department.name}</option>)}
-              </select>
-            </div>
+      <div className="catalog__layout">
+        <form className="catalog__form" onSubmit={submitForm}>
+          <h2>{editingId ? 'Editar cadastro' : isResponsibles ? 'Nova pessoa responsável' : 'Nova secretaria'}</h2>
+          {isResponsibles ? (
+            <>
+              {field('Nome', <input required value={responsibleForm.name} onChange={(event) => setResponsibleForm((current) => ({ ...current, name: event.target.value }))} />)}
+              {field('E-mail', <input required type="email" value={responsibleForm.email} onChange={(event) => setResponsibleForm((current) => ({ ...current, email: event.target.value }))} />)}
+              {field('Cargo', <input required value={responsibleForm.role} onChange={(event) => setResponsibleForm((current) => ({ ...current, role: event.target.value }))} />)}
+              {field('Secretaria', (
+                <select required value={responsibleForm.department} onChange={(event) => setResponsibleForm((current) => ({ ...current, department: event.target.value }))}>
+                  <option value="">Selecione</option>
+                  {departments.map((department) => <option key={department.id} value={department.name}>{department.name}</option>)}
+                </select>
+              ))}
+            </>
           ) : (
-            <input aria-label="Nome da secretaria" required maxLength={120} placeholder="Nome da secretaria" value={departmentName} onChange={(event) => setDepartmentName(event.target.value)} />
+            field('Nome da secretaria', <input required maxLength={120} value={departmentName} onChange={(event) => setDepartmentName(event.target.value)} />)
           )}
-          <div className="catalog-form__actions">
-            {editingId && <button type="button" className="secondary-button" onClick={clearForm}>Cancelar</button>}
-            <button type="submit" className="primary-button" disabled={busy}>Salvar</button>
+          <div className="catalog__form-actions">
+            {editingId && <button type="button" className="button button--quiet" onClick={clearForm}>Cancelar</button>}
+            <button type="submit" className="button button--primary" disabled={busy}>{editingId ? 'Salvar alterações' : 'Cadastrar'}</button>
           </div>
         </form>
-        <div className="catalog-list">
-          {records.map((record) => (
-            <article key={record.id} className="catalog-row">
-              <div><strong>{record.name}</strong>{mode === 'responsibles' && <span>{(record as Responsible).email} · {(record as Responsible).role} · {(record as Responsible).department}</span>}</div>
-              <div><button type="button" onClick={() => editRecord(record)}>Editar</button><button type="button" className="delete-button" onClick={() => setRecordToDelete(record)}>Excluir</button></div>
-            </article>
-          ))}
-          {records.length === 0 && <p className="empty-column">Nenhum cadastro encontrado.</p>}
+        <div className="catalog__table-wrap">
+          <table className="catalog__table">
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                {isResponsibles && <><th scope="col">Cargo</th><th scope="col">Secretaria</th></>}
+                <th scope="col"><span className="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {records.map((record) => (
+                <tr key={record.id} className={editingId === record.id ? 'is-editing' : undefined}>
+                  <td>
+                    <strong>{record.name}</strong>
+                    {isResponsibles && <small>{(record as Responsible).email}</small>}
+                  </td>
+                  {isResponsibles && <><td>{(record as Responsible).role}</td><td>{(record as Responsible).department}</td></>}
+                  <td className="catalog__actions">
+                    <button type="button" className="button button--quiet" onClick={() => editRecord(record)}>Editar</button>
+                    <button type="button" className="icon-button catalog__delete" onClick={() => setRecordToDelete(record)} aria-label={`Excluir ${record.name}`} title="Excluir">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {records.length === 0 && <p className="catalog__empty">Nenhum cadastro ainda. Use o formulário ao lado para criar o primeiro.</p>}
         </div>
-      </section>
-      {recordToDelete && <ConfirmDeleteModal subjectName={recordToDelete.name} subjectLabel={mode === 'responsibles' ? 'responsável' : 'secretaria'} deleting={busy} onCancel={() => setRecordToDelete(null)} onConfirm={() => void confirmDeletion()} />}
+      </div>
+      {recordToDelete && <ConfirmDeleteModal subjectName={recordToDelete.name} subjectLabel={isResponsibles ? 'responsável' : 'secretaria'} deleting={busy} onCancel={() => setRecordToDelete(null)} onConfirm={() => void confirmDeletion()} />}
     </div>
   );
 }
