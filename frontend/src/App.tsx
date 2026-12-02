@@ -1,37 +1,41 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert } from './components/Alert';
+import { BoardSummary } from './components/BoardSummary';
 import { CatalogPage } from './components/CatalogPage';
 import { ConfirmDeleteModal } from './components/ConfirmDeleteModal';
 import { KanbanColumn } from './components/KanbanColumn';
 import { ProjectFormModal } from './components/ProjectFormModal';
 import { useKanbanBoard } from './hooks/useKanbanBoard';
 import { useProjectManagement } from './hooks/useProjectManagement';
-import { colors } from './styles/colors';
-import { projectStatuses, type Project } from './types/project';
+import { formatLongDate, todayIso } from './lib/dates';
+import { projectStatuses, type Project, type ProjectStatus } from './types/project';
 
-type ColorVariables = CSSProperties & Record<`--color-${string}`, string>;
+type View = 'kanban' | 'responsibles' | 'departments';
 
-const colorVariables: ColorVariables = {
-  '--color-primary': colors.primary,
-  '--color-primary-strong': colors.primaryStrong,
-  '--color-primary-soft': colors.primarySoft,
-  '--color-secondary': colors.secondary,
-  '--color-surface': colors.surface,
-  '--color-background': colors.background,
-  '--color-border': colors.border,
-  '--color-text': colors.text,
-  '--color-text-muted': colors.textMuted,
-  '--color-danger': colors.danger,
-  '--color-danger-soft': colors.dangerSoft,
-  '--color-warning': colors.warning,
-  '--color-warning-soft': colors.warningSoft,
-  '--color-success': colors.success,
-  '--color-success-soft': colors.successSoft,
-  '--color-shadow': colors.shadow,
-};
+const views: { id: View; label: string }[] = [
+  { id: 'kanban', label: 'Quadro' },
+  { id: 'responsibles', label: 'Responsáveis' },
+  { id: 'departments', label: 'Secretarias' },
+];
+
+function matchesFilters(project: Project, search: string, department: string): boolean {
+  if (department && !project.responsibles.some((responsible) => responsible.department === department)) {
+    return false;
+  }
+  if (!search) {
+    return true;
+  }
+  const text = [project.name, `#${project.id}`, ...project.responsibles.flatMap((responsible) => [responsible.name, responsible.department])]
+    .join(' ')
+    .toLocaleLowerCase('pt-BR');
+  return text.includes(search);
+}
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'kanban' | 'responsibles' | 'departments'>('kanban');
+  const [currentView, setCurrentView] = useState<View>('kanban');
+  const [search, setSearch] = useState('');
+  const [department, setDepartment] = useState('');
+  const today = todayIso();
   const {
     columns,
     loading,
@@ -52,69 +56,115 @@ export default function App() {
     showSuccess,
   });
 
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = window.setTimeout(dismissSuccess, 4500);
+    return () => window.clearTimeout(timer);
+  }, [successMessage, dismissSuccess]);
+
+  const departments = useMemo(() => {
+    const names = projectStatuses.flatMap((status) => columns[status].flatMap((project) => project.responsibles.map((responsible) => responsible.department)));
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [columns]);
+
+  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR');
+  const visibleColumns = useMemo(() => {
+    const entries = projectStatuses.map((status) => [status, columns[status].filter((project) => matchesFilters(project, normalizedSearch, department))] as const);
+    return Object.fromEntries(entries) as Record<ProjectStatus, Project[]>;
+  }, [columns, normalizedSearch, department]);
+  const filtering = normalizedSearch !== '' || department !== '';
+
   return (
-    <div className="app-shell" style={colorVariables}>
-      <aside className="sidebar">
-        <div className="sidebar__brand"><div><span>Gestão de projetos</span></div></div>
-        <nav className="sidebar__nav" aria-label="Navegação principal">
-          <button type="button" className={currentView === 'kanban' ? 'active' : ''} onClick={() => setCurrentView('kanban')}>Quadro Kanban</button>
-          <button type="button" className={currentView === 'responsibles' ? 'active' : ''} onClick={() => setCurrentView('responsibles')}>Responsáveis</button>
-          <button type="button" className={currentView === 'departments' ? 'active' : ''} onClick={() => setCurrentView('departments')}>Secretarias</button>
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand__mark" aria-hidden="true"><span /><span /><span /><span /></span>
+          Carteira de projetos
+        </div>
+        <nav className="nav" aria-label="Navegação principal">
+          {views.map((view) => (
+            <button key={view.id} type="button" aria-current={currentView === view.id ? 'page' : undefined} onClick={() => setCurrentView(view.id)}>
+              {view.label}
+            </button>
+          ))}
         </nav>
-      </aside>
-      <main>
+        <p className="topbar__today">Hoje é {formatLongDate(today)}</p>
+      </header>
+
+      <main className="page">
         {currentView === 'kanban' ? (
           <>
-        <header className="page-header">
-          <div>
-            <span className="eyebrow">VISÃO OPERACIONAL</span>
-            <h1>Quadro de projetos</h1>
-            <p>Acompanhe prazos e mova os projetos conforme as regras do fluxo.</p>
-          </div>
-          <div className="header-actions">
-            <button type="button" className="secondary-button" onClick={() => void loadProjects()} disabled={loading}>
-              {loading ? 'Atualizando…' : 'Atualizar quadro'}
-            </button>
-            <button type="button" className="primary-button" onClick={() => void projectManagement.openProjectForm(null)}>
-              + Novo projeto
-            </button>
-          </div>
-        </header>
+            <header className="board-header">
+              <h1>Quadro de projetos</h1>
+              <div className="board-header__actions">
+                <button type="button" className="icon-button" onClick={() => void loadProjects()} disabled={loading} aria-label="Atualizar quadro" title="Atualizar quadro">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className={loading ? 'spin' : undefined}><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
+                </button>
+                <button type="button" className="button button--primary" onClick={() => void projectManagement.openProjectForm(null)}>
+                  Novo projeto
+                </button>
+              </div>
+            </header>
 
-        {errorMessage && <Alert message={errorMessage} tone="danger" onClose={dismissError} />}
-        {successMessage && <Alert message={successMessage} tone="success" onClose={dismissSuccess} />}
+            {!loading && <BoardSummary columns={columns} />}
 
-        {loading ? (
-          <div className="loading-state" role="status">Carregando projetos…</div>
-        ) : (
-          <div className={`kanban-board${draggedProject ? ' kanban-board--dragging' : ''}`}>
-            {projectStatuses.map((status) => (
-              <KanbanColumn
-                key={status}
-                status={status}
-                projects={columns[status]}
-                movingProjectId={movingProjectId}
-                draggedProject={draggedProject}
-                onDragStart={setDraggedProject}
-                onDragEnd={() => setDraggedProject(null)}
-                onDropProject={(targetStatus) => {
-                  if (draggedProject) {
-                    void moveProject(draggedProject, targetStatus);
-                    setDraggedProject(null);
-                  }
-                }}
-                onMove={(project, targetStatus) => void moveProject(project, targetStatus)}
-                onEdit={(project) => void projectManagement.openProjectForm(project)}
-                onDelete={projectManagement.requestProjectDeletion}
-              />
-            ))}
-          </div>
-        )}
+            <div className="filters" role="search">
+              <label className="filters__search">
+                <span className="sr-only">Buscar projeto, pessoa ou secretaria</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+                <input className="input" type="search" placeholder="Buscar projeto, pessoa ou secretaria" value={search} onChange={(event) => setSearch(event.target.value)} />
+              </label>
+              <label className="filters__department">
+                <span className="sr-only">Filtrar por secretaria</span>
+                <select className="input" value={department} onChange={(event) => setDepartment(event.target.value)}>
+                  <option value="">Todas as secretarias</option>
+                  {departments.map((name) => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
+              {filtering && (
+                <button type="button" className="button button--quiet" onClick={() => { setSearch(''); setDepartment(''); }}>Limpar filtros</button>
+              )}
+            </div>
+
+            {loading ? (
+              <div className="loading-state" role="status">Carregando projetos…</div>
+            ) : (
+              <div className={`board${draggedProject ? ' board--dragging' : ''}`}>
+                {projectStatuses.map((status) => (
+                  <KanbanColumn
+                    key={status}
+                    status={status}
+                    projects={visibleColumns[status]}
+                    totalCount={columns[status].length}
+                    today={today}
+                    movingProjectId={movingProjectId}
+                    draggedProject={draggedProject}
+                    onDragStart={setDraggedProject}
+                    onDragEnd={() => setDraggedProject(null)}
+                    onDropProject={(targetStatus) => {
+                      if (draggedProject) {
+                        void moveProject(draggedProject, targetStatus);
+                        setDraggedProject(null);
+                      }
+                    }}
+                    onMove={(project, targetStatus) => void moveProject(project, targetStatus)}
+                    onEdit={(project) => void projectManagement.openProjectForm(project)}
+                    onDelete={projectManagement.requestProjectDeletion}
+                  />
+                ))}
+              </div>
+            )}
           </>
         ) : (
           <CatalogPage mode={currentView} />
         )}
       </main>
+
+      <div className="toasts" aria-live="polite">
+        {errorMessage && <Alert message={errorMessage} tone="danger" onClose={dismissError} />}
+        {successMessage && <Alert message={successMessage} tone="success" onClose={dismissSuccess} />}
+      </div>
+
       {projectManagement.formOpen && (
         <ProjectFormModal
           project={projectManagement.editingProject}

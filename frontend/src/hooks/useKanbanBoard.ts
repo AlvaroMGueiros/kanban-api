@@ -60,16 +60,21 @@ export function useKanbanBoard() {
     }
   }, [loadProjects, movingProjectId]);
 
+  const dismissError = useCallback(() => setErrorMessage(null), []);
+  const dismissSuccess = useCallback(() => setSuccessMessage(null), []);
+  const showError = useCallback((message: string) => setErrorMessage(message), []);
+  const showSuccess = useCallback((message: string) => setSuccessMessage(message), []);
+
   return {
     columns,
     loading,
     movingProjectId,
     errorMessage,
     successMessage,
-    dismissError: () => setErrorMessage(null),
-    dismissSuccess: () => setSuccessMessage(null),
-    showError: (message: string) => setErrorMessage(message),
-    showSuccess: (message: string) => setSuccessMessage(message),
+    dismissError,
+    dismissSuccess,
+    showError,
+    showSuccess,
     loadProjects,
     moveProject,
   };

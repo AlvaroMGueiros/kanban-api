@@ -6,6 +6,8 @@ import { ProjectCard } from './ProjectCard';
 interface KanbanColumnProps {
   status: ProjectStatus;
   projects: Project[];
+  totalCount: number;
+  today: string;
   movingProjectId: number | null;
   draggedProject: Project | null;
   onDragStart: (project: Project) => void;
@@ -19,6 +21,8 @@ interface KanbanColumnProps {
 export function KanbanColumn({
   status,
   projects,
+  totalCount,
+  today,
   movingProjectId,
   draggedProject,
   onDragStart,
@@ -31,10 +35,12 @@ export function KanbanColumn({
   const [dragOver, setDragOver] = useState(false);
   const config = statusConfig[status];
   const canReceiveProject = draggedProject !== null && draggedProject.status !== status;
+  const filtered = projects.length !== totalCount;
 
   return (
     <section
-      className={`kanban-column kanban-column--${config.tone}${dragOver && canReceiveProject ? ' kanban-column--drag-over' : ''}${canReceiveProject ? ' kanban-column--available' : ''}`}
+      className={`column column--${config.slug}${canReceiveProject ? ' column--available' : ''}${dragOver && canReceiveProject ? ' column--over' : ''}`}
+      aria-labelledby={`column-${status}`}
       onDragOver={(event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = canReceiveProject ? 'move' : 'none';
@@ -53,40 +59,30 @@ export function KanbanColumn({
         }
       }}
     >
-      <header className="kanban-column__header">
-        <div>
-          <div className="kanban-column__title-row">
-            <span className="status-dot" />
-            <h2>{config.label}</h2>
-            <span className="count-badge">{projects.length}</span>
-          </div>
-          <p>{config.description}</p>
-        </div>
+      <header className="column__header">
+        <h2 id={`column-${status}`}>{config.label}</h2>
+        <span className="column__count numeric" aria-label={filtered ? `${projects.length} de ${totalCount} projetos` : `${totalCount} projetos`}>
+          {filtered ? `${projects.length} de ${totalCount}` : totalCount}
+        </span>
+        <p>{config.description}</p>
       </header>
-      <div className="kanban-column__content">
-        {dragOver && canReceiveProject && (
-          <div className="kanban-drop-indicator" role="status">
-            <span aria-hidden="true">↓</span>
-            Soltar em {config.label}
-          </div>
-        )}
-        {projects.length === 0 ? (
-          <div className={`empty-column${canReceiveProject ? ' empty-column--available' : ''}`}>
-            {canReceiveProject ? `Solte para mover para ${config.label}` : 'Arraste um projeto para esta coluna'}
-          </div>
-        ) : (
-          projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              moving={movingProjectId === project.id}
-              onDragStart={onDragStart}
-              onDragEnd={onDragEnd}
-              onMove={onMove}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
-          ))
+      <div className="column__cards">
+        {canReceiveProject && <div className="column__drop">Soltar em {config.label}</div>}
+        {projects.map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            today={today}
+            moving={movingProjectId === project.id}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            onMove={onMove}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+        {projects.length === 0 && !canReceiveProject && (
+          <p className="column__empty">{filtered ? 'Nenhum projeto com esse filtro.' : 'Nenhum projeto nesta etapa.'}</p>
         )}
       </div>
     </section>

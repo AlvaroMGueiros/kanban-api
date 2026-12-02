@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { projectStatuses, type Project, type ProjectStatus } from '../types/project';
 import { statusConfig } from '../config/status';
+import { projectStatuses, type Project, type ProjectStatus } from '../types/project';
+import { ScheduleRuler } from './ScheduleRuler';
 
 interface ProjectCardProps {
   project: Project;
+  today: string;
   moving: boolean;
   onDragStart: (project: Project) => void;
   onDragEnd: () => void;
@@ -12,18 +14,21 @@ interface ProjectCardProps {
   onDelete: (project: Project) => void;
 }
 
-function formatDate(value: string | null): string {
-  if (!value) {
-    return 'Não definida';
-  }
-  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+function describeResponsibles(project: Project): string {
+  const names = project.responsibles.map((responsible) => responsible.name);
+  if (names.length === 0) return 'Sem responsável';
+  if (names.length <= 2) return names.join(' e ');
+  return `${names[0]}, ${names[1]} e mais ${names.length - 2}`;
 }
 
-export function ProjectCard({ project, moving, onDragStart, onDragEnd, onMove, onEdit, onDelete }: ProjectCardProps) {
+function describeDepartments(project: Project): string {
+  const departments = [...new Set(project.responsibles.map((responsible) => responsible.department))];
+  return departments.join(', ') || 'Sem secretaria';
+}
+
+export function ProjectCard({ project, today, moving, onDragStart, onDragEnd, onMove, onEdit, onDelete }: ProjectCardProps) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const [dragging, setDragging] = useState(false);
-  const department = project.responsibles[0]?.department ?? 'Sem secretaria';
-  const responsibleNames = project.responsibles.map((responsible) => responsible.name).join(', ');
 
   useEffect(() => {
     function closeMenu(event: MouseEvent) {
@@ -56,79 +61,48 @@ export function ProjectCard({ project, moving, onDragStart, onDragEnd, onMove, o
     onDragEnd();
   }
 
+  function runFromMenu(action: () => void) {
+    menuRef.current?.removeAttribute('open');
+    action();
+  }
+
   return (
     <article
-      className={`project-card${moving ? ' project-card--moving' : ''}${dragging ? ' project-card--dragging' : ''}`}
+      className={`card${moving ? ' card--moving' : ''}${dragging ? ' card--dragging' : ''}`}
       draggable={!moving}
       onDragStart={startDragging}
       onDragEnd={finishDragging}
+      aria-busy={moving}
     >
-      <div className="project-card__header">
-        <div className="project-card__identity">
-          <span className="drag-handle" aria-hidden="true">⠿</span>
-          <span className="project-card__id">#{project.id}</span>
-        </div>
-        <div className="project-card__header-actions">
-          {project.delayDays > 0 && <span className="delay-badge">{project.delayDays}d em atraso</span>}
-          <details ref={menuRef} className="project-menu">
-            <summary aria-label={`Abrir opções do projeto ${project.name}`} title="Opções">•••</summary>
-            <div className="project-menu__options">
+      <header className="card__header">
+        <span className="card__department">{describeDepartments(project)}</span>
+        <details ref={menuRef} className="menu">
+          <summary className="icon-button" aria-label={`Opções do projeto ${project.name}`} title="Opções">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+          </summary>
+          <div className="menu__panel">
+            <button type="button" onClick={() => runFromMenu(() => onEdit(project))} disabled={moving}>Editar datas e equipe</button>
+            <p className="menu__label">Mover para</p>
+            {projectStatuses.filter((status) => status !== project.status).map((status) => (
               <button
+                key={status}
                 type="button"
-                onClick={(event) => {
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                  onEdit(project);
-                }}
+                className={`menu__move menu__move--${statusConfig[status].slug}`}
+                onClick={() => runFromMenu(() => onMove(project, status))}
                 disabled={moving}
               >
-                Editar
+                {statusConfig[status].label}
               </button>
-              <button
-                type="button"
-                className="delete-button"
-                onClick={(event) => {
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                  onDelete(project);
-                }}
-                disabled={moving}
-              >
-                Excluir
-              </button>
-            </div>
-          </details>
-        </div>
-      </div>
-      <h3>{project.name}</h3>
-      <p className="project-card__department">{department}</p>
-      <dl className="project-card__details">
-        <div>
-          <dt>Responsável</dt>
-          <dd>{responsibleNames || 'Não informado'}</dd>
-        </div>
-        <div>
-          <dt>Prazo previsto</dt>
-          <dd>{formatDate(project.plannedEndDate)}</dd>
-        </div>
-      </dl>
-      <div className="progress-row">
-        <span>Tempo restante</span>
-        <strong>{project.remainingTimePercentage}%</strong>
-      </div>
-      <div className="progress-track" aria-hidden="true">
-        <span style={{ width: `${Math.min(100, Math.max(0, project.remainingTimePercentage))}%` }} />
-      </div>
-      <label className="move-control">
-        <span>Mover para</span>
-        <select
-          value={project.status}
-          disabled={moving}
-          onChange={(event) => onMove(project, event.target.value as ProjectStatus)}
-        >
-          {projectStatuses.map((status) => (
-            <option key={status} value={status}>{statusConfig[status].label}</option>
-          ))}
-        </select>
-      </label>
+            ))}
+            <hr />
+            <button type="button" className="menu__danger" onClick={() => runFromMenu(() => onDelete(project))} disabled={moving}>Excluir projeto</button>
+          </div>
+        </details>
+      </header>
+      <h3 className="card__title">{project.name}</h3>
+      <p className="card__people">{describeResponsibles(project)}</p>
+      <ScheduleRuler project={project} today={today} />
+      {moving && <span className="card__moving" role="status">Movendo…</span>}
     </article>
   );
 }
