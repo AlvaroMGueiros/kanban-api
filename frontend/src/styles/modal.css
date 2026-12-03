@@ -168,7 +168,7 @@
 .responsible-select__control input {
   min-width: 160px;
   flex: 1;
-  height: 30px;
+  height: 32px;
   padding: 0 6px;
   border: 0;
   outline: none;
@@ -188,8 +188,8 @@
 
 .responsible-chip button {
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   border: 0;
   border-radius: 4px;
@@ -248,7 +248,7 @@
 
 .responsible-select__check {
   color: var(--cobalt);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 

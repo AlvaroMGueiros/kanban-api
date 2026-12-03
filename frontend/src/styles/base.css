@@ -147,7 +147,7 @@ select,
 .field input,
 .field select {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-sm);

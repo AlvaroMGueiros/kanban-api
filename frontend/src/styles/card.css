@@ -27,7 +27,7 @@
 .card__moving {
   position: absolute;
   top: 12px;
-  right: 46px;
+  right: 48px;
   color: var(--ink-3);
   font-size: 0.8rem;
 }
@@ -112,8 +112,8 @@
 
 .ruler__today {
   position: absolute;
-  top: -5px;
-  bottom: -5px;
+  top: -4px;
+  bottom: -4px;
   width: 2px;
   margin-left: -1px;
   border-radius: 1px;

@@ -20,16 +20,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 /* Marca: quatro faixas, uma por status, nas cores do quadro */
 .brand__mark {
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   grid-template-columns: repeat(4, 1fr);
   align-items: end;
   gap: 2px;

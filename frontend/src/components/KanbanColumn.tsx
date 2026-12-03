@@ -60,11 +60,10 @@ export function KanbanColumn({
       }}
     >
       <header className="column__header">
-        <h2 id={`column-${status}`}>{config.label}</h2>
+        <h2 id={`column-${status}`} title={config.description}>{config.label}</h2>
         <span className="column__count numeric" aria-label={filtered ? `${projects.length} de ${totalCount} projetos` : `${totalCount} projetos`}>
           {filtered ? `${projects.length} de ${totalCount}` : totalCount}
         </span>
-        <p>{config.description}</p>
       </header>
       <div className="column__cards">
         {canReceiveProject && <div className="column__drop">Soltar em {config.label}</div>}
