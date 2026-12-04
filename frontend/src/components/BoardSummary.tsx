@@ -29,7 +29,6 @@ export function BoardSummary({ columns }: BoardSummaryProps) {
     <section className="summary" aria-label="Resumo do quadro">
       <article className="stat stat--wide">
         <p className="stat__label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="5" height="15" rx="1.5" /><rect x="9.5" y="4.5" width="5" height="10" rx="1.5" /><rect x="15.5" y="4.5" width="5" height="12.5" rx="1.5" /></svg>
           {total === 1 ? 'Projeto no quadro' : 'Projetos no quadro'}
         </p>
         <strong className="stat__value numeric">{total}</strong>
@@ -53,7 +52,6 @@ export function BoardSummary({ columns }: BoardSummaryProps) {
 
       <article className="stat">
         <p className="stat__label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20V6.5L10 4v16M10 20h10V9.5L14 8" /><path d="M7 9h.01M7 13h.01M7 17h.01M14 12h3M14 16h3" /></svg>
           {departments.size === 1 ? 'Secretaria envolvida' : 'Secretarias envolvidas'}
         </p>
         <strong className="stat__value numeric">{departments.size}</strong>
@@ -61,7 +59,6 @@ export function BoardSummary({ columns }: BoardSummaryProps) {
 
       <article className="stat">
         <p className="stat__label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" /><path d="M12 9v4l2.5 2M9.5 3h5" /></svg>
           {late.length === 1 ? 'Projeto atrasado' : 'Projetos atrasados'}
         </p>
         <strong className="stat__value numeric">{late.length}</strong>
