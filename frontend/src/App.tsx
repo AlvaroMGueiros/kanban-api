@@ -134,7 +134,7 @@ export default function App() {
               </div>
             </header>
 
-            {!loading && <BoardSummary columns={columns} />}
+            {!loading && <BoardSummary columns={columns} today={today} />}
 
             <div className="filters" role="search">
               <label className="filters__search">
