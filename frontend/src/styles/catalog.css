@@ -6,8 +6,8 @@
 
 .catalog__header h1 {
   font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.035em;
   line-height: 1.1;
 }
 
@@ -31,7 +31,8 @@
   padding: 20px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
-  background: var(--sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .catalog__form h2 {
@@ -50,7 +51,8 @@
   overflow-x: auto;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
-  background: var(--sheet-raised);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .catalog__table {
@@ -84,7 +86,7 @@
 }
 
 .catalog__table tr.is-editing {
-  background: var(--cobalt-soft);
+  background: var(--hatch), var(--cobalt-soft);
 }
 
 .catalog__table td strong {

@@ -1,34 +1,47 @@
-/* Papel acinzentado, tinta grafite e uma cor por status. Os status usam as mesmas
-   cores em colunas, régua de prazo, barra de distribuição e avisos. */
+/* Superfícies frias em camadas: fundo, casca do app, painéis e cartões.
+   Uma cor por status, usada só nos indicadores (ponto, régua, número que importa). */
 :root {
-  --paper: #edefea;
-  --sheet: #fafaf7;
-  --sheet-raised: #ffffff;
-  --ink: #141c19;
-  --ink-2: #4f5b56;
-  --ink-3: #6e7a74;
-  --rule: #d6dbd3;
-  --rule-strong: #b6beb4;
+  --backdrop: #d9dfe7;
+  --shell: #f1f4f7;
+  --panel: #e6eaf0;
+  --surface: #fbfcfd;
 
-  --cobalt: #2b45c6;
-  --cobalt-strong: #1f339a;
-  --cobalt-soft: #e2e6f7;
+  --ink: #111723;
+  --ink-2: #4b5466;
+  --ink-3: #7a8494;
+  --line: rgb(17 23 35 / 0.08);
+  --line-strong: rgb(17 23 35 / 0.15);
 
-  --status-a-iniciar: #5b6a72;
-  --status-a-iniciar-soft: #e3e8ea;
-  --status-em-andamento: #2b45c6;
-  --status-em-andamento-soft: #e2e6f7;
-  --status-atrasado: #b8361c;
-  --status-atrasado-soft: #f6e2dc;
-  --status-concluido: #22704a;
-  --status-concluido-soft: #ddeee3;
+  /* nomes antigos, mantidos para os estilos de formulário e cadastro */
+  --paper: var(--panel);
+  --sheet: var(--shell);
+  --sheet-raised: var(--surface);
+  --rule: var(--line);
+  --rule-strong: var(--line-strong);
 
-  --font: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --cobalt: #3352e0;
+  --cobalt-strong: #2440bd;
+  --cobalt-soft: #e3e8fb;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow-lift: 0 1px 0 rgb(20 28 25 / 0.04), 0 12px 28px -12px rgb(20 28 25 / 0.28);
+  --status-a-iniciar: #8590a0;
+  --status-a-iniciar-soft: #e9ecf0;
+  --status-em-andamento: #3352e0;
+  --status-em-andamento-soft: #e3e8fb;
+  --status-atrasado: #d4472b;
+  --status-atrasado-soft: #f8e5e0;
+  --status-concluido: #1e8a5a;
+  --status-concluido-soft: #dff1e8;
+
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: var(--font);
+
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --radius-shell: 32px;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(17 23 35 / 0.04), 0 8px 20px -12px rgb(30 45 70 / 0.22);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(17 23 35 / 0.04), 0 18px 36px -16px rgb(30 45 70 / 0.32);
+  --shadow-float: 0 40px 90px -40px rgb(30 45 70 / 0.45), 0 2px 6px rgb(30 45 70 / 0.06);
+  --hatch: repeating-linear-gradient(135deg, rgb(17 23 35 / 0.045) 0 1px, transparent 1px 7px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

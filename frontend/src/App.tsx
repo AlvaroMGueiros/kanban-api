@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type JSX } from 'react';
 import { Alert } from './components/Alert';
 import { BoardSummary } from './components/BoardSummary';
 import { CatalogPage } from './components/CatalogPage';
@@ -12,10 +12,22 @@ import { projectStatuses, type Project, type ProjectStatus } from './types/proje
 
 type View = 'kanban' | 'responsibles' | 'departments';
 
-const views: { id: View; label: string }[] = [
-  { id: 'kanban', label: 'Quadro' },
-  { id: 'responsibles', label: 'Responsáveis' },
-  { id: 'departments', label: 'Secretarias' },
+const views: { id: View; label: string; icon: JSX.Element }[] = [
+  {
+    id: 'kanban',
+    label: 'Quadro',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="4" width="5" height="16" rx="1.6" /><rect x="9.5" y="4" width="5" height="10.5" rx="1.6" /><rect x="15.5" y="4" width="5" height="13" rx="1.6" /></svg>,
+  },
+  {
+    id: 'responsibles',
+    label: 'Responsáveis',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6" /></svg>,
+  },
+  {
+    id: 'departments',
+    label: 'Secretarias',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20V6.5L10 4v16M10 20h10V9.5L14 8" /><path d="M7 9h.01M7 13h.01M7 17h.01M14 12h3M14 16h3" /></svg>,
+  },
 ];
 
 function matchesFilters(project: Project, search: string, department: string): boolean {
@@ -76,19 +88,34 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
+      <aside className="rail">
+        <div className="rail__brand" title="Carteira de projetos">
           <span className="brand__mark" aria-hidden="true"><span /><span /><span /><span /></span>
-          Carteira de projetos
         </div>
-        <nav className="nav" aria-label="Navegação principal">
+        <nav className="rail__nav" aria-label="Navegação principal">
           {views.map((view) => (
-            <button key={view.id} type="button" aria-current={currentView === view.id ? 'page' : undefined} onClick={() => setCurrentView(view.id)}>
-              {view.label}
+            <button
+              key={view.id}
+              type="button"
+              className="rail__item"
+              data-label={view.label}
+              aria-label={view.label}
+              aria-current={currentView === view.id ? 'page' : undefined}
+              onClick={() => setCurrentView(view.id)}
+            >
+              {view.icon}
             </button>
           ))}
         </nav>
-        <p className="topbar__today">Hoje é {formatLongDate(today)}</p>
+      </aside>
+
+      <div className="workspace">
+      <header className="workspace__top">
+        <p className="crumb">Carteira de projetos <span aria-hidden="true">/</span> <strong>{views.find((view) => view.id === currentView)?.label}</strong></p>
+        <p className="today-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+          Hoje é {formatLongDate(today)}
+        </p>
       </header>
 
       <main className="page">
@@ -101,6 +128,7 @@ export default function App() {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className={loading ? 'spin' : undefined}><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
                 </button>
                 <button type="button" className="button button--primary" onClick={() => void projectManagement.openProjectForm(null)}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                   Novo projeto
                 </button>
               </div>
@@ -159,6 +187,7 @@ export default function App() {
           <CatalogPage mode={currentView} />
         )}
       </main>
+      </div>
 
       <div className="toasts" aria-live="polite">
         {errorMessage && <Alert message={errorMessage} tone="danger" onClose={dismissError} />}
